@@ -1,0 +1,27 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Omega | Load lab</title>
+<style>body{background:#0c2031;color:#eef7fc;font:16px/1.5 system-ui;margin:5% auto;padding:0 5%;max-width:760px}b,h2{color:#6ce5c8}h1{line-height:1.1}section{padding:18px;background:#173347;border-radius:14px;margin:18px 0}input,select{background:#fff;border:0;border-radius:5px;padding:8px;font:inherit;width:95%;box-sizing:border-box}form{display:grid;grid-template-columns:1fr 1fr;gap:12px}svg{width:100%}small{color:#bccee0}strong{color:#ffbf68}</style>
+<b>OMEGA &nbsp; / &nbsp; OCLEM 0.14</b><h1>Where does the power go?</h1>
+<p>Explore a simulated hybrid harvester. Each resistor draws energy from the same vibrating mass. An open piezo still affects its motion.</p>
+<select id=preset aria-label="Load preset"><option value="150,430">Hybrid candidate</option><option value="0,390">Coil only</option><option value="150,0">Piezo only</option><option value="140,1200">Reference pair</option><option value="0,0">Both open</option><option disabled value="">Custom</option></select>
+<section><form onsubmit="return false">
+<label>Frequency (Hz)<input id=f type=number min=1 max=500 step=any value=21></label><label>Mechanical Q<input id=q type=number min=1 max=500 step=any value=37></label>
+<label>Piezo (kΩ)<input id=r type=number min=0 max=10000 step=any value=150></label><label>Coil load (Ω)<input id=s type=number min=0 max=100000 step=any value=430></label>
+<label>Peak base (m/s²)<input id=a type=number min=0 max=10 step=any value=1></label></form><small>Enter 0 for an open load. The coil also has 145 Ω internal resistance.</small></section>
+<div id=out aria-live=polite></div><section><b>AC load power (mW)</b> &nbsp; <strong>Coil-only reference</strong>
+<svg viewBox="0 0 340 155" id=chart role=img aria-label="Simulated total power from 15 to 27 Hz compared with a 390 ohm coil load"></svg></section>
+<small>Peak sinusoidal drive, linear steady state. Input is effective modal power. No switching, impacts or DC conversion. Predictions far from 21 Hz are extrapolations. Nominal parameters from OCLEM 0.13, adapted from Sosna, Hadaš and Gaska, Zenodo 10794063. CC0 original implementation.</small>
+<script>
+const el=id=>document.getElementById(id),num=id=>+el(id).value
+function calc(f,r,s){
+let w=2*Math.PI*f,b=Math.sqrt(.092*1586)/num('q'),G=r?1/(1000*r):0,B=w*52.1e-9,D=.00073**2/(G*G+B*B),R=145+s,X=w*.0316,H=s?13.158**2/(R*R+X*X):0,
+u=b+D*G+H*R,v=.092*w-1586/w-D*B-H*X,V=.092*num('a')/Math.hypot(u,v),z=500*V*V
+return [(D*G+s*H)*z,D*G*z,s*H*z,u*z,1000*V/w]}
+function draw(){
+if([...document.querySelectorAll('input')].some(i=>!i.value||!i.validity.valid)){el('out').textContent='Enter values in range.';el('chart').innerHTML='';return}
+let F=num('f'),run=x=>calc(x,num('r'),num('s')), [p,d,e,i,x]=run(F).map(v=>v.toFixed(4))
+el('out').innerHTML='<h2>'+p+' mW at the loads</h2>Piezo '+d+' · Coil '+e+' mW<br>Modal input '+i+' mW · Peak travel '+x+' mm'
+let pts=Array.from({length:241},(_,i)=>15+i/20),sets=[pts.map(h=>run(h)[0]),pts.map(h=>calc(h,0,390)[0])],max=Math.max(.001,...sets.flat())
+el('chart').innerHTML=sets.map((arr,j)=>'<polyline fill="none" stroke="'+['#6ce5c8','#ffbf68'][j]+'" stroke-width="2" points="'+arr.map((v,k)=>[36+k*1.2,130-113*v/max].join(',')).join(' ')+'"/>').join('')+'<g fill="white" font-size="10"><text x="0" y="18">'+max.toPrecision(3)+'</text><text x="12" y="130">0</text>'+[15,18,21,24,27].map(h=>'<text x="'+(36+(h-15)*24)+'" text-anchor="middle" y="148">'+h+' Hz</text>').join('')+'</g>'}
+el('preset').onchange=()=>{[el('r').value,el('s').value]=el('preset').value.split(',');draw()}
+document.querySelector('form').oninput=e=>{if(['r','s'].includes(e.target.id))el('preset').value='';draw()};draw()
+</script></html>
