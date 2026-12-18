@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 278" font-family="sans-serif" fill="white"><rect width="840" height="278" rx="15" fill="#0d2438"/><text x="28" y="38" font-size="19" font-weight="bold">Mean AC load power (µW)</text><text x="810" y="38" text-anchor="end" font-size="15" fill="#9fe1de">SIMULATION  /  10,000 CASES</text>
+<text x="28" y="89" font-size="18">Coil only</text><rect x="192" y="68" width="453.25600000000003" height="28" rx="4" fill="#869fc1"/><text x="803" y="89" text-anchor="end" font-size="19">855.2</text>
+<text x="28" y="141" font-size="18">Fixed hybrid</text><rect x="192" y="120" width="492.794" height="28" rx="4" fill="#66bcd0"/><text x="803" y="141" text-anchor="end" font-size="19">929.8</text>
+<text x="28" y="193" font-size="18">Adaptive hybrid</text><rect x="192" y="172" width="507.422" height="28" rx="4" fill="#59e1ba"/><text x="803" y="193" text-anchor="end" font-size="19">957.4</text>
+<text x="28" y="249" font-size="16" fill="#bdd0e4">19 to 23 Hz   /   Steady-state predictions before controller and conversion losses</text></svg>
